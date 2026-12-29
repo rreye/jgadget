@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Makefile for the Gadget-2.0.7 C reference used by jgadget.
+# Derived from the Gadget-2.0.7 Makefile (GPL). Copied into each build
+# directory by build.sh; compile-time options come from OPTS, e.g.
+#   make -f Makefile.ref OPTS="-DPEANOHILBERT -DWALLCLOCK ..."
+
+CC       = mpicc
+OPTIMIZE = -O3 $(EXTRA_CFLAGS)
+
+GSL_INCL  = -I$(GSL_HOME)/include
+GSL_LIBS  = -L$(GSL_HOME)/lib -Wl,-rpath,$(GSL_HOME)/lib
+FFTW_INCL = -I$(FFTW2_HOME)/include
+FFTW_LIBS = -L$(FFTW2_HOME)/lib
+
+OPTIONS = $(OPTIMIZE) $(OPTS)
+
+EXEC = Gadget2
+
+OBJS = main.o run.o predict.o begrun.o endrun.o global.o \
+       timestep.o init.o restart.o io.o \
+       accel.o read_ic.o ngb.o \
+       system.o allocate.o density.o \
+       gravtree.o hydra.o driftfac.o \
+       domain.o allvars.o potential.o \
+       forcetree.o peano.o gravtree_forcetest.o \
+       pm_periodic.o pm_nonperiodic.o longrange.o
+
+INCL = allvars.h proto.h tags.h
+
+CFLAGS = $(OPTIONS) $(GSL_INCL) $(FFTW_INCL)
+
+ifeq (DOUBLEPRECISION_FFTW,$(findstring DOUBLEPRECISION_FFTW,$(OPTS)))
+  FFTW_LIB = $(FFTW_LIBS) -ldrfftw_mpi -ldfftw_mpi -ldrfftw -ldfftw
+else
+  FFTW_LIB = $(FFTW_LIBS) -lsrfftw_mpi -lsfftw_mpi -lsrfftw -lsfftw
+endif
+
+LIBS = $(GSL_LIBS) -lgsl -lgslcblas -lm $(FFTW_LIB)
+
+$(EXEC): $(OBJS)
+	$(CC) $(OBJS) $(LIBS) -o $(EXEC)
+
+$(OBJS): $(INCL)
+
+clean:
+	rm -f $(OBJS) $(EXEC)

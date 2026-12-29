@@ -1,0 +1,68 @@
+cff-version: 1.2.0
+message: "If you use jgadget in your research, please cite it with the data of this file, and cite also the article of Gadget-2 (Springel 2005) in references."
+title: "jgadget"
+abstract: >-
+  jgadget is a Java implementation of the cosmological N-body/SPH code Gadget-2, written against
+  the mpiJava 1.2 message-passing API.
+type: software
+version: 1.0.0
+authors:
+  - family-names: "Expósito"
+    given-names: "Roberto R."
+    affiliation: "Universidade da Coruña (UDC)"
+repository-code: "https://github.com/rreye/jgadget"
+license: GPL-3.0-or-later
+keywords:
+  - Java
+  - MPI
+  - HPC
+  - cosmology
+  - N-body
+  - SPH
+references:
+  - type: article
+    title: "The cosmological simulation code GADGET-2"
+    authors:
+      - family-names: "Springel"
+        given-names: "Volker"
+    journal: "Monthly Notices of the Royal Astronomical Society"
+    volume: 364
+    issue: 4
+    start: 1105
+    end: 1134
+    year: 2005
+    doi: "10.1111/j.1365-2966.2005.09655.x"
+  - type: article
+    title: "FastMPJ: a scalable and efficient Java message-passing library"
+    authors:
+      - family-names: "Expósito"
+        given-names: "Roberto R."
+      - family-names: "Ramos"
+        given-names: "Sabela"
+      - family-names: "Taboada"
+        given-names: "Guillermo L."
+      - family-names: "Touriño"
+        given-names: "Juan"
+      - family-names: "Doallo"
+        given-names: "Ramón"
+    journal: "Cluster Computing"
+    volume: 17
+    issue: 3
+    start: 1031
+    end: 1050
+    year: 2014
+    doi: "10.1007/s10586-014-0345-4"
+  - type: conference-paper
+    title: "MPJ Express Meets Gadget: Towards a Java Code for Cosmological Simulations"
+    authors:
+      - family-names: "Baker"
+        given-names: "Mark"
+      - family-names: "Carpenter"
+        given-names: "Bryan"
+      - family-names: "Shafi"
+        given-names: "Aamir"
+    collection-title: "Recent Advances in Parallel Virtual Machine and Message Passing Interface"
+    start: 358
+    end: 365
+    year: 2006
+    doi: "10.1007/11846802_50"

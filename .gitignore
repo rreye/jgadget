@@ -1,0 +1,7 @@
+target/
+tools/env.sh
+tools/pygadget/.venv/
+__pycache__/
+*.pyc
+/output/
+examples/ics/

@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Launches jgadget under FastMPJ.
+#
+# Usage: bin/jgadget <np> [args...]
+#
+# Environment:
+#   FMPJ_HOME      FastMPJ installation (required)
+#   JAVA_HOME      if set, its bin/ goes first in PATH (the java fmpjrun uses)
+#   JGADGET_DEV    FastMPJ device (default: smdev, all ranks as threads of one JVM)
+#   JGADGET_MAIN   main class (default: es.udc.gac.jgadget.app.Main)
+#   JGADGET_CP     extra class path entries (e.g. target/test-classes)
+#   JGADGET_JVM_OPTS  options for the JVM of the ranks, separated by blanks (e.g. "-Xmx4g -Xlog:gc")
+set -euo pipefail
+
+if [ -z "${FMPJ_HOME:-}" ]; then
+    echo "bin/jgadget: FMPJ_HOME is not set (source tools/env.sh or export it)" >&2
+    exit 2
+fi
+if [ ! -x "$FMPJ_HOME/bin/fmpjrun" ]; then
+    echo "bin/jgadget: $FMPJ_HOME/bin/fmpjrun not found or not executable" >&2
+    exit 2
+fi
+if [ $# -lt 1 ] || ! [[ "$1" =~ ^[1-9][0-9]*$ ]]; then
+    echo "Usage: bin/jgadget <np> [args...]" >&2
+    exit 2
+fi
+np=$1
+shift
+
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+if [ ! -d "$root/target/classes" ]; then
+    echo "bin/jgadget: $root/target/classes does not exist; build first (mvn -q compile)" >&2
+    exit 2
+fi
+# the JVM fmpjrun starts is the first java on PATH: honour JAVA_HOME
+if [ -n "${JAVA_HOME:-}" ]; then
+    export PATH="$JAVA_HOME/bin:$PATH"
+fi
+cp="$root/target/classes:$FMPJ_HOME/lib/mpj.jar"
+if [ -n "${JGADGET_CP:-}" ]; then
+    cp="$cp:$JGADGET_CP"
+fi
+
+read -r -a jvm_opts <<< "${JGADGET_JVM_OPTS:-}"
+exec "$FMPJ_HOME/bin/fmpjrun" -np "$np" -dev "${JGADGET_DEV:-smdev}" -cp "$cp" \
+    "${jvm_opts[@]}" -class "${JGADGET_MAIN:-es.udc.gac.jgadget.app.Main}" "$@"
